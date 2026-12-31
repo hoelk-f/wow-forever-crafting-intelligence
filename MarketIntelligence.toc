@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: MIA
+## Notes: Crafting profit calculator, AH scanner & gold journal for WoW Forever 1.60.1. Pricing data from TradeSkillMaster (https://tradeskillmaster.com).
+## Author: hoelk-f
+## Version: @project-version@
+## SavedVariables: MarketIntelligenceDB, FMISyncExport
+## OptionalDeps: ForeverMarketData, Auctionator, TradeSkillMaster
+# X-Curse-Project-ID:
+# X-Wago-ID:
+Core.lua
+Data.lua
+Calc.lua
+SalesData.lua
+Trade.lua
+Ledger.lua
+Scanner.lua
+Main.lua
+Skin.lua
+Dialogs.lua
+MarketUI.lua
