@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/logo.jpg" alt="MIA logo" width="96" height="96" />
+</p>
+
 # MIA (`MarketIntelligence`)
 
 Crafting profit calculator, auction house scanner, and gold journal for **WoW Forever 1.60.1** (Interface `16001`). Supports **English** and **German** automatically based on your game client locale.
