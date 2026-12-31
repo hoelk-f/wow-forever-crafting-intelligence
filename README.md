@@ -19,8 +19,8 @@ Crafting profit calculator, auction house scanner, and gold journal for **WoW Fo
   - One-click full scan via `C_AuctionHouse.ReplicateItems()` with 30-day price history charts, price change tracking, and a 100-item Watchlist.
   - Works standalone (no Auctionator or external app required). Optionally supports **Auctionator** as a fallback price source and shares scans seamlessly with **Profession Optimizer** (`ProfessionOptimizer`).
 - **Gold Journal** (click your name/level/balance in the top left or `/ci view 9`):
-  - Tracks per-character gold history over **24h**, **7 days**, and **30 days**.
-  - Records confirmed AH mail invoices with optional cost basis (`/ci basis N COPPER`) for realized profit.
+  - Tracks combined gold history across **all characters** (with a toggle for *All chars* / *This char*) over **24h**, **7 days**, and **30 days**.
+  - Combines confirmed AH mail invoices across all characters (searchable by item or character name) with optional cost basis (`/ci basis N COPPER`) for realized profit.
 - **Account-wide gold header**: top-left balance displays the combined gold across all known characters; hover to inspect per-character balances.
 - **Regional `Sold/day (AH)` included automatically**:
   - Bundles twice-weekly updated regional **EU & US** `Sold/day` data in `SalesData.lua` (valid for 14 days).
@@ -60,7 +60,7 @@ Install **Crafting Intelligence** via CurseForge, Wago Addons, or WowUp (select 
 - **Öffnen:** Über das Minikarten-Menü oder `/ci` (auch `/craftingintelligence`).
 - **Herstellung & Mengenrechnung:** 1 bis 10.000 Vorgänge kalkulieren inkl. Vorprodukten, Händlervergleich und Filter (`/ci filter`).
 - **Eigener AH-Scanner:** Reiter **CI Scan** im Auktionshaus mit Vollscan, 30-Tage-Verlauf und Merkliste (100 Artikel).
-- **Goldverlauf & Gesamtguthaben:** Oben links steht das Gesamtguthaben aller bekannten Charaktere (Hover zeigt Einzelstände). Ein Klick auf die Zeile öffnet das **Journal** der aktiven Figur.
+- **Goldverlauf & Gesamtguthaben:** Oben links steht das Gesamtguthaben aller bekannten Charaktere (Hover zeigt Einzelstände). Ein Klick auf die Zeile öffnet das **Journal** mit Gesamtverlauf & Belegen aller Charaktere (umschaltbar zwischen *Alle Chars* und *Aktiver Char*).
 - **Absatz/Tag (AH):** Regionale EU- und US-Daten werden zweimal wöchentlich automatisch mit dem Addon aktualisiert (14 Tage gültig). Ist **TSM** installiert, nutzt Crafting Intelligence automatisch dessen Live-Werte.
 
 ---

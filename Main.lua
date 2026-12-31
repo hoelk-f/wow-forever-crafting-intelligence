@@ -264,7 +264,7 @@ end
 function A.rows(p,view,prof,n,tick)
     if not A.views[view] then return {} end
     if view==16 then return A.nativeRows(p,tick) end
-    if view==9 then return A.ledgerRows(p) end
+    if view==9 then return A.ledgerRows(p,A.journalScope~="char") end
     if view==12 then return A.stockRows(p,tick) end
     local rows={}
     local o=A.copy(p.options) o.prof=prof o.tick=tick o.budget=o.budget or p.gold

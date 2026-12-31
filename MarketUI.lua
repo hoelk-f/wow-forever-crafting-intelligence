@@ -624,9 +624,23 @@ end
 -- Never extend the graph to before the first measurement.
 local function renderGold(p)
     local g=chart
+    local allChars=A.journalScope~="char"
     for days,b in pairs(g.buttons) do b:Style(days==g.days and "active" or "plain") end
+    if g.scopeButtons then
+        g.scopeButtons.all:Style(allChars and "active" or "plain")
+        g.scopeButtons.char:Style(not allChars and "active" or "plain")
+    end
+    if g.balanceLabel then
+        ft(g.balanceLabel,allChars and tr("Gesamtgold","Total gold") or tr("Goldstand","Gold balance"),c.muted)
+    end
     local draw=painter(g)
-    local history=p.goldHistory or {}
+    local history,currentGold
+    if allChars and A.accountGoldHistory then
+        history,currentGold=A.accountGoldHistory(p)
+    else
+        history=p.goldHistory or {}
+        currentGold=p.gold
+    end
     local now=time()
     local cutoff=now-g.days*86400
     local first,last=1,#history
@@ -634,7 +648,7 @@ local function renderGold(p)
     g.history,g.first=history,first
     local a,b=history[first],history[last]
     local delta=a and b.gold-a.gold
-    ft(g.current,fmtMoney(b and b.gold or p.gold),c.gold)
+    ft(g.current,fmtMoney(currentGold~=nil and currentGold or (b and b.gold)),c.gold)
     ft(g.delta,fmtMoney(delta,true),signed(delta))
     local trend=last>first
     show(g.empty,not trend) show(g.plot,trend)
@@ -687,6 +701,14 @@ local function goldPanel(f)
     local g=chart
     controls.goldChart=g
     g.group=S.frame(f,17,130,tableWidth,219)
+    g.scopeButtons={
+        all=S.button(g.group,304,0,124,34,tr("Alle Chars","All chars"),function()
+            if A.journalScope=="char" then A.journalScope="all" A.refresh() end
+        end,"segment"),
+        char=S.button(g.group,428,0,124,34,tr("Aktiver Char","This char"),function()
+            if A.journalScope~="char" then A.journalScope="char" A.refresh() end
+        end,"segment"),
+    }
     for i,days in ipairs({1,7,30}) do
         local label=days==1 and "24 h" or days..tr(" Tage"," days")
         g.buttons[days]=S.button(g.group,tableWidth-258+(i-1)*86,0,86,34,label,function()
@@ -694,7 +716,7 @@ local function goldPanel(f)
         end,"segment")
     end
     local panel=S.inset(g.group,0,48,tableWidth,171)
-    S.text(panel,16,6,126,29,tr("Goldstand","Gold balance"),c.muted,14)
+    g.balanceLabel=S.text(panel,16,6,126,29,tr("Gesamtgold","Total gold"),c.muted,14)
     g.current=S.text(panel,147,6,225,29,"",c.gold,17)
     S.text(panel,553,6,175,29,tr("Veränderung","Net change"),c.muted,13,"RIGHT")
     g.delta=S.text(panel,730,6,192,29,"",c.text,15,"RIGHT")
@@ -985,10 +1007,11 @@ updateList=function()
         for i,row in ipairs(state.rows) do
             local s=state.search
             if s=="" or fold(rowName(row)):find(s,1,true) or tostring(row.item or ""):find(s,1,true)
-                or tostring(row.id or ""):find(s,1,true) then
+                or tostring(row.id or ""):find(s,1,true)
+                or (row.ownerName and fold(row.ownerName):find(s,1,true)) then
                 row.index=i
                 row.key=tostring(row.id or row.item or i)
-                if row.entry then row.key=row.entry.id
+                if row.entry then row.key=(row.ownerKey and row.ownerKey..":" or "")..row.entry.id
                 elseif A.view==8 then row.key=row.key.."/"..i end
                 result[#result+1]=row
                 if row.figures and row.figures.qty~=nil then quantities=quantities+1 end
@@ -1684,7 +1707,9 @@ local function inputs(p)
         data.unknown=p.unknown data.verified=p.unknown and p.verified
         data.gold=p.gold
         if A.view==9 then
-            local gh=p.goldHistory
+            local allChars=A.journalScope~="char"
+            data.journalScope=allChars and "all" or "char"
+            local gh=allChars and A.accountGoldHistory and A.accountGoldHistory(p) or p.goldHistory
             data.goldCount=gh and #gh or 0
             data.goldAt=gh and gh[#gh] and gh[#gh].at or nil
         end

@@ -162,16 +162,84 @@ frame:SetScript("OnEvent",function(_,...) A.call(A.observe,...) end)
 local titles={sale=tr("Verkauf","Sale"),purchase=tr("Kauf","Purchase"),sold=tr("AH verkauft","AH sold"),
     expired=tr("Abgelaufen","Expired"),cancelled=tr("Abgebrochen","Cancelled")}
 -- The number after # stays with its entry. /ci basis expects this number.
-function A.ledgerRows(p)
-    local rows={}
-    if type(p.journal)=="table" then A.journalRefs(p) end
-    for _,e in ipairs(p.journal or {}) do
-        rows[#rows+1]={"#"..e.ref.." "..(e.title or A.itemLabel(p,e.item)),titles[e.kind],e.quantity or "?",A.money(e.revenue),A.money(e.profit),
-            item=e.item,entry=e,sort={[4]=e.revenue,[5]=e.profit},detail=(e.confirmed and tr("Belegt","Confirmed") or tr("Ungeklärt","Unresolved")).." || "..A.age(e.at)..
-                " || "..tr("Brutto","Gross").." "..A.money(e.gross).." || "..tr("Gebühr","Fee").." "..A.money(e.fee)..
-                " || "..tr("Einstand","Cost").." "..A.money(e.cost).."\n"..tr("Nur für bestätigte Verkäufe","Confirmed sales only").." || basis "..e.ref.." COPPER"}
+local function characterLabels(profiles)
+    local names,labels={},{}
+    for key,c in pairs(profiles) do
+        local n=type(c.name)=="string" and c.name~="" and c.name or tr("Charakter","Character")
+        names[n]=(names[n] or 0)+1
+        labels[key]=n
     end
-    return rows,tr("Postbelege || jede Rechnung einzeln","Mail invoices || each invoice counted"),
+    for key,c in pairs(profiles) do
+        local n=labels[key]
+        if names[n]>1 then
+            local realm=type(c.realm)=="string" and c.realm~="" and c.realm
+                or A.calc.int(c.realmID) and "Realm "..c.realmID
+            if realm then labels[key]=n.." - "..realm end
+        end
+    end
+    return labels
+end
+function A.ledgerRows(p,allChars)
+    local rows={}
+    if not allChars or p~=A.live or p.offline then
+        if type(p.journal)=="table" then A.journalRefs(p) end
+        for _,e in ipairs(p.journal or {}) do
+            rows[#rows+1]={"#"..e.ref.." "..(e.title or A.itemLabel(p,e.item)),titles[e.kind],e.quantity or "?",A.money(e.revenue),A.money(e.profit),
+                item=e.item,entry=e,sort={[4]=e.revenue,[5]=e.profit},detail=(e.confirmed and tr("Belegt","Confirmed") or tr("Ungeklärt","Unresolved")).." || "..A.age(e.at)..
+                    " || "..tr("Brutto","Gross").." "..A.money(e.gross).." || "..tr("Gebühr","Fee").." "..A.money(e.fee)..
+                    " || "..tr("Einstand","Cost").." "..A.money(e.cost).."\n"..tr("Nur für bestätigte Verkäufe","Confirmed sales only").." || basis "..e.ref.." COPPER"}
+        end
+        return rows,tr("Postbelege || jede Rechnung einzeln","Mail invoices || each invoice counted"),
+            tr("Keine beobachteten Buchungen","No transactions observed")
+    end
+    local profiles={}
+    for guid,c in pairs(A.characters or {}) do
+        if type(c)=="table" and not c.offline then profiles[guid]=c end
+    end
+    local activeGuid=A.lastCharacter or "active"
+    profiles[activeGuid]=p
+    local labels=characterLabels(profiles)
+    local entries={}
+    for guid,c in pairs(profiles) do
+        if type(c.journal)=="table" then
+            A.journalRefs(c)
+            for idx,e in ipairs(c.journal) do
+                entries[#entries+1]={guid=guid,profile=c,entry=e,active=c==p,order=idx}
+            end
+        end
+    end
+    table.sort(entries,function(a,b)
+        local ta,tb=A.calc.int(a.entry.at) and a.entry.at or 0,A.calc.int(b.entry.at) and b.entry.at or 0
+        if ta~=tb then return ta>tb end
+        if a.active~=b.active then return a.active end
+        local ra,rb=a.entry.ref or 0,b.entry.ref or 0
+        if ra~=rb then return ra>rb end
+        return a.order<b.order
+    end)
+    for _,item in ipairs(entries) do
+        local c,e=item.profile,item.entry
+        local owner=labels[item.guid]
+        local title=e.title or A.itemLabel(c,e.item)
+        local basisHint=item.active
+            and (tr("Nur für bestätigte Verkäufe","Confirmed sales only").." || basis "..e.ref.." COPPER")
+            or tr("Für Einstandskosten mit diesem Charakter einloggen","Log in on this character to set cost basis")
+        rows[#rows+1]={
+            "#"..e.ref.." "..title.."  |cff9aa3ab("..owner..")|r",
+            titles[e.kind],
+            e.quantity or "?",
+            A.money(e.revenue),
+            A.money(e.profit),
+            item=e.item,
+            entry=e,
+            ownerName=owner,
+            ownerKey=item.guid,
+            sort={[4]=e.revenue,[5]=e.profit},
+            detail=owner.." || "..(e.confirmed and tr("Belegt","Confirmed") or tr("Ungeklärt","Unresolved")).." || "..A.age(e.at)..
+                " || "..tr("Brutto","Gross").." "..A.money(e.gross).." || "..tr("Gebühr","Fee").." "..A.money(e.fee)..
+                " || "..tr("Einstand","Cost").." "..A.money(e.cost).."\n"..basisHint,
+        }
+    end
+    return rows,tr("Alle Charaktere || Postbelege einzeln","All characters || each invoice counted"),
         tr("Keine beobachteten Buchungen","No transactions observed")
 end
 
@@ -810,6 +878,79 @@ function A.recordGold(p)
         A.saveBalance(p,gold,now)
         addBalance(history,now,gold)
     end
+end
+-- Merge gold histories across all known characters into one account curve.
+-- Carry each character's earliest known balance backward as baseline so
+-- logging onto an alt for the first time does not invent a fake gold spike.
+function A.accountGoldHistory(p)
+    if not p or p~=A.live or p.offline then
+        local h=p and p.goldHistory or {}
+        local last=h[#h]
+        return h,last and last.gold or (p and p.gold)
+    end
+    local now=time()
+    local cutoff=now-goldAge
+    local series={}
+    local function addCharacter(key,c)
+        if type(c)~="table" or c.offline then return end
+        local pts={}
+        if type(c.goldHistory)=="table" then
+            for _,pt in ipairs(c.goldHistory) do
+                if type(pt)=="table" and A.calc.int(pt.at) and A.calc.int(pt.gold)
+                    and pt.at>=cutoff and pt.at<=now
+                    and (#pts==0 or pt.at>=pts[#pts].at) then
+                    addBalance(pts,pt.at,pt.gold)
+                end
+            end
+        end
+        if A.calc.int(c.gold) then
+            local at=A.calc.int(c.goldAt) and math.min(now,c.goldAt) or (A.calc.int(c.updated) and math.min(now,c.updated) or 0)
+            if #pts==0 then
+                pts[1]={at=at,gold=c.gold}
+            elseif pts[#pts].gold~=c.gold then
+                addBalance(pts,math.max(pts[#pts].at,at>0 and at or now),c.gold)
+            end
+        end
+        if #pts>0 then series[key]=pts end
+    end
+    for guid,c in pairs(A.characters or {}) do addCharacter(guid,c) end
+    addCharacter(A.lastCharacter or "active",p)
+    if A.walletSummary then
+        local _,walletRows=A.walletSummary(p)
+        for _,w in ipairs(walletRows or {}) do
+            if w.guid and not series[w.guid] and A.calc.int(w.gold) then
+                local at=A.calc.int(w.at) and math.min(now,w.at) or 0
+                series[w.guid]={{at=at,gold=w.gold}}
+            end
+        end
+    end
+    local running,events,total={},{},nil
+    for key,pts in pairs(series) do
+        running[key]=pts[1].gold
+        total=(total or 0)+pts[#pts].gold
+        for _,pt in ipairs(pts) do
+            if pt.at>0 then events[#events+1]={at=pt.at,key=key,gold=pt.gold} end
+        end
+    end
+    if not next(running) then return {},nil end
+    if #events==0 then return {{at=now,gold=total}},total end
+    table.sort(events,function(a,b)
+        if a.at~=b.at then return a.at<b.at end
+        return tostring(a.key)<tostring(b.key)
+    end)
+    local combined={}
+    local i,n=1,#events
+    while i<=n do
+        local t=events[i].at
+        while i<=n and events[i].at==t do
+            running[events[i].key]=events[i].gold
+            i=i+1
+        end
+        local sum=0
+        for _,v in pairs(running) do sum=sum+v end
+        addBalance(combined,t,sum)
+    end
+    return combined,total
 end
 -- Money events can arrive faster than the deferred bag/profession scan.
 local wallet=CreateFrame("Frame")
