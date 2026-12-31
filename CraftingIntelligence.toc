@@ -1,9 +1,9 @@
 ## Interface: 16001
-## Title: MIA
+## Title: Crafting Intelligence
 ## Notes: Crafting profit calculator, AH scanner & gold journal for WoW Forever 1.60.1. Pricing data from TradeSkillMaster (https://tradeskillmaster.com).
 ## Author: hoelk-f
 ## Version: @project-version@
-## SavedVariables: MarketIntelligenceDB, FMISyncExport
+## SavedVariables: CraftingIntelligenceDB
 ## OptionalDeps: ForeverMarketData, Auctionator, TradeSkillMaster
 ## X-Curse-Project-ID: 1922617
 # X-Wago-ID:

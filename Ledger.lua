@@ -17,7 +17,7 @@ function A.marketChanged(p)
         while #p.ledgerArchive>3 do table.remove(p.ledgerArchive,1) end
     end
     p.journal={} p.owned={} p.priceHistory={}
-    FMISyncExport=nil
+    CISyncExport=nil
 end
 function A.afterScan(p)
     p.alt=nil
@@ -25,7 +25,7 @@ function A.afterScan(p)
     if A.bindScanRealm then A.bindScanRealm(p) end
     A.watchFullScans(p)
     A.recordGold(p)
-    FMISyncExport=nil
+    CISyncExport=nil
     if p.incompatible or not p.export or not A.validMarket(p,p.market) or not p.level or p.unknown then return end
     p.alias=p.alias or alias()
     local recipes,items={},{}
@@ -40,7 +40,7 @@ function A.afterScan(p)
         end
     end
     table.sort(recipes) table.sort(items)
-    FMISyncExport=table.concat({"v1",p.market,p.level,table.concat(recipes,","),table.concat(items,","),p.alias},"|")
+    CISyncExport=table.concat({"v1",p.market,p.level,table.concat(recipes,","),table.concat(items,","),p.alias},"|")
 end
 local kinds={AUCTION_CANCELED="cancelled",AUCTION_HOUSE_AUCTIONS_EXPIRED="expired",AUCTION_HOUSE_PURCHASE_COMPLETED="purchase"}
 -- Invoices have no unique ID, but each mail keeps its expiry. now+daysLeft
@@ -161,7 +161,7 @@ end
 frame:SetScript("OnEvent",function(_,...) A.call(A.observe,...) end)
 local titles={sale=tr("Verkauf","Sale"),purchase=tr("Kauf","Purchase"),sold=tr("AH verkauft","AH sold"),
     expired=tr("Abgelaufen","Expired"),cancelled=tr("Abgebrochen","Cancelled")}
--- The number after # stays with its entry. /mia basis expects this number.
+-- The number after # stays with its entry. /ci basis expects this number.
 function A.ledgerRows(p)
     local rows={}
     if type(p.journal)=="table" then A.journalRefs(p) end
@@ -323,7 +323,7 @@ function A.currentSupply(p,id)
         if not A.calc.int(n) or n<1 or n>stored.total then stored=nil end
     end
     if not matches(s,p) then
-        if stored then return stored.units[id],stored.at,false,"MIA" end
+        if stored then return stored.units[id],stored.at,false,"CI" end
         return nil
     end
     -- Keep normal precedence for live observations, including partial
@@ -335,7 +335,7 @@ function A.currentSupply(p,id)
         return search.units,search.at,search.partial or false,search.method
     end
     local scan=s.scan
-    if stored and (not fresh(scan) or scan.at<=stored.at or scan.partial) then return stored.units[id],stored.at,false,"MIA" end
+    if stored and (not fresh(scan) or scan.at<=stored.at or scan.partial) then return stored.units[id],stored.at,false,"CI" end
     if fresh(scan) and scan.units[id] then return scan.units[id],scan.at,scan.partial,"scan" end
     local partial=s.partialScan
     if fresh(partial) and partial.units[id] then return partial.units[id],partial.at,true,"scan" end
@@ -345,7 +345,7 @@ function A.currentSupply(p,id)
     if fresh(b) and not b.done and b.items[id] and b.items[id].units>0 then
         return b.items[id].units,b.at,true,"browse"
     end
-    if previous then return previous.units[id],previous.at,false,"MIA" end
+    if previous then return previous.units[id],previous.at,false,"CI" end
     return nil
 end
 local function savedDiagnostic(p)

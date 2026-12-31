@@ -1,5 +1,5 @@
 local name,A=...
-A.cmd="mia" A.saved=name.."DB"
+A.cmd="ci" A.saved=name.."DB"
 A.readOnlyPrices=true A.ownInventory=true
 local tr,m=A.t,A.money
 -- Keep numeric data unformatted until display, independently of client language.

@@ -3,7 +3,7 @@
 local _,A=...
 local floor=math.floor
 local opened,pending,issue,replay,report
--- Large auction houses can answer slowly. Wait as long as Skill Route.
+-- Large auction houses can answer slowly. Wait as long as Profession Optimizer.
 local timeout,readTimeout,cooldown,lifetime=120,60,900,86400
 local retryDelays={.15,.35,.75}
 local function unitPrice(value)
@@ -17,7 +17,7 @@ end
 local function snapshot(p)
     local k=key(p)
     local db=_G[A.saved]
-    local scans=type(db)=="table" and db.version==2 and db.miaScans
+    local scans=type(db)=="table" and db.version==2 and db.ciScans
     local r=k and type(scans)=="table" and scans[k]
     if type(r)=="table" and r.version==1 and not r.partial and p.build and r.build==p.build and type(r.prices)=="table"
         and type(r.units)=="table" and type(r.auctions)=="table" and type(r.names)=="table"
@@ -42,12 +42,12 @@ local function history(p,create)
     local k=key(p)
     local db=_G[A.saved]
     if not k or not db then return end
-    local all=db.miaHistory
+    local all=db.ciHistory
     local h=type(all)=="table" and all[k]
     if type(h)=="table" and h.version==1 and h.build==p.build and
         type(h.scans)=="table" and type(h.tracked)=="table" then return h end
     if create then
-        if type(all)~="table" then all={} db.miaHistory=all end
+        if type(all)~="table" then all={} db.ciHistory=all end
         h={version=1,build=p.build,scans={},tracked={}}
         all[k]=h
         return h
@@ -87,7 +87,7 @@ local function archive(p,previous,at)
     end
     h.scans=retained
 end
-A.setupScanRealms("miaScans","miaHistory","miaRealmIDs",history,archive)
+A.setupScanRealms("ciScans","ciHistory","ciRealmIDs",history,archive)
 function A.isTracked(p,id)
     local h=history(p)
     return h~=nil and type(h.tracked[id])=="table"
@@ -294,10 +294,10 @@ local function stop(reason,code,row)
     refresh()
 end
 function A.nativeReadDiagnostic()
-    if not report then return "miaRead="..(pending and "pending" or "-") end
-    return "miaRead="..report.code.." miaRows="..report.read.."/"..report.size
-        ..(report.row and " miaRow="..report.row or "").." miaRetries="..report.retries
-        .." miaSkippedPrices="..report.ignored
+    if not report then return "ciRead="..(pending and "pending" or "-") end
+    return "ciRead="..report.code.." ciRows="..report.read.."/"..report.size
+        ..(report.row and " ciRow="..report.row or "").." ciRetries="..report.retries
+        .." ciSkippedPrices="..report.ignored
 end
 local function checkTimeout()
     if pending and not valid(pending) then stop("cancelled")
@@ -312,7 +312,7 @@ function A.resetNativeScan()
 end
 A.registerScanClock(function()
     local db=_G[A.saved]
-    return type(db)=="table" and db.version==2 and db.miaRequested
+    return type(db)=="table" and db.version==2 and db.ciRequested
 end)
 function A.nativeStatus(p)
     checkTimeout()
@@ -343,7 +343,7 @@ function A.startNativeScan()
         if pending==req then stop("denied") end
         return false
     end
-    _G[A.saved].miaRequested=now
+    _G[A.saved].ciRequested=now
     if pending~=req then return false end
     req.sending=nil
     C_Timer.After(timeout+1,function() if pending==req then checkTimeout() end end)
@@ -436,7 +436,7 @@ function A.commitNativeRead(job)
     if not A.nativeReadValid(job) then return false end
     if job.partial or job.count==0 then stop("incomplete",job.count==0 and "inactive" or "partial") return false end
     local db=_G[A.saved]
-    if type(db.miaScans)~="table" then db.miaScans={} end
+    if type(db.ciScans)~="table" then db.ciScans={} end
     local k=pending.key
     A.bindScanRealm(A.live,true)
     local previous=snapshot(A.live)
@@ -453,7 +453,7 @@ function A.commitNativeRead(job)
     archive(A.live,previous,at)
     -- Only aggregates and display names survive logout. No owner, character,
     -- auction identifiers or transient state are part of this table.
-    db.miaScans[k]={version=1,build=pending.build,at=at,prices=job.prices,units=job.units,
+    db.ciScans[k]={version=1,build=pending.build,at=at,prices=job.prices,units=job.units,
         auctions=job.auctions,names=job.names,changes=changes,total=job.total,priced=job.priced,count=job.count}
     local start=pending.start
     local retries=pending.retries or 0

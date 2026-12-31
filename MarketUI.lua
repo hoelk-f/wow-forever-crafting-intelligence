@@ -1,4 +1,4 @@
--- MarketIntelligence private workspace. Values are read from a disposable
+-- Crafting Intelligence workspace. Values are read from a disposable
 -- calculation snapshot. The view state never contains SavedVariables references.
 local name,A=...
 local S,tr=A.skin,A.t
@@ -105,7 +105,7 @@ local function updateIdentity(p)
     A.updateBalance(controls,p)
 end
 local function header(f)
-    controls.brand=f.miaNative and f:GetTitleText() or f.miaTitle
+    controls.brand=f.ciNative and f:GetTitleText() or f.ciTitle
     controls.close=f.CloseButton
     f=S.frame(f,0,0,S.width,67)
     controls.header=f
@@ -171,8 +171,8 @@ function A.priceDiagnostic(p)
         status=status.." "..method..(type(ah[method])=="function" and "+" or "-")
     end
     return status.." refreshes="..(A.refreshCount or 0).." unchanged="..(A.unchanged or 0)..
-        " miaScan="..(last and A.age(last.at) or "none").." miaState="..scanner..
-        " miaPrices="..(last and last.priced or 0).." miaWait="..wait.." miaError="..(err or "-")..
+        " ciScan="..(last and A.age(last.at) or "none").." ciState="..scanner..
+        " ciPrices="..(last and last.priced or 0).." ciWait="..wait.." ciError="..(err or "-")..
         " "..A.nativeReadDiagnostic()..
         " fullScan="..(at and A.age(at) or "none").." scanState="..mode..
         " "..A.salesDiagnostic(p).." "..A.supplyDiagnostic(p).." "..A.browseDiagnostic(p)
@@ -217,12 +217,12 @@ local function priceBar(p,stats)
     local status=A.priceStatus(p,true):gsub("manual",tr("Manuell","Manual")):gsub("^%-[+ |]*","")
     if not active then
         if native then
-            ft(controls.source,tr("MIA-Vollscan","MIA Full Scan")..scanSep..scanTime(native.at)..
+            ft(controls.source,tr("CI-Vollscan","CI Full Scan")..scanSep..scanTime(native.at)..
                 scanSep..A.formatQuantity(native.priced)..tr(" Preise"," prices"),c.ice)
         elseif status~="" then
             ft(controls.source,tr("Preise","Prices")..scanSep..status..(stamp and scanSep..age(time()-stamp) or ""),c.muted)
         elseif last then
-            ft(controls.source,tr("MIA-Vollscan","MIA Full Scan")..scanSep..scanTime(last.at)..
+            ft(controls.source,tr("CI-Vollscan","CI Full Scan")..scanSep..scanTime(last.at)..
                 scanSep..tr("Preise abgelaufen","Prices expired"),c.muted)
         else
             ft(controls.source,tr("Noch keine Preise","No prices yet"),c.muted)
@@ -496,7 +496,7 @@ local function scannerPanel(f)
     local side=S.inset(f,972,82,287,524,"auctionhouse-background-sell-right")
     g.side=side
     S.glyph(side,17,20,16,2,c.gold)
-    S.text(side,48,13,220,32,tr("MIA-Vollscan","MIA Full Scan"),c.gold,18)
+    S.text(side,48,13,220,32,tr("CI-Vollscan","CI Full Scan"),c.gold,18)
     g.state=S.text(side,16,48,255,48,"",c.muted,14)
     S.fill(side,16,101,255,4,c.line)
     g.progress=S.fill(side,16,101,1,4,c.green)
@@ -540,9 +540,9 @@ local function scannerPanel(f)
             "\n"..tr("Gegenstände   ","Distinct items   ")..g.items:GetText()..
             "\n"..tr("Stück im AH   ","Units listed   ")..g.units:GetText()
     end)
-    d.expand=S.button(d.bar,19,502,140,26,tr("MIA öffnen","Open MIA"),function()
+    d.expand=S.button(d.bar,19,502,140,26,tr("CI öffnen","Open CI"),function()
         A.returnFromScanner()
-    end,"plain",tr("Zum MIA-Hauptfenster wechseln","Return to the MIA window"))
+    end,"plain",tr("Zum Crafting-Intelligence-Hauptfenster wechseln","Return to the Crafting Intelligence window"))
     d.bar:Hide()
 end
 function A.updateScanner()
@@ -581,8 +581,8 @@ function A.updateScanner()
     local expired=last and time()-last.at>=86400
     local note=err and scanCopy[err] or working and tr("Bitte das Auktionshaus geöffnet lassen.","Please keep the auction house open.")
         or expired and tr("Die Preise sind älter als 24 Stunden. Bitte neu scannen.","Prices are over 24 hours old. Please scan again.")
-        or tr("MIA speichert die günstigsten Sofortpreise pro Stück. Zwischen Scans liegen 15 Minuten.",
-            "MIA saves the lowest buyout per unit. Allow 15 minutes between scans.")
+        or tr("Crafting Intelligence speichert die günstigsten Sofortpreise pro Stück. Zwischen Scans liegen 15 Minuten.",
+            "Crafting Intelligence saves the lowest buyout per unit. Allow 15 minutes between scans.")
     ft(g.note,note,err and c.red or expired and c.gold or c.muted)
     ft(g.stamp,stamp or tr("Noch kein Scan","No scan yet"))
     ft(d.state,status,tint)
@@ -818,14 +818,14 @@ local function results(f)
         h:SetScript("OnEnter",function(self)
             S.tint(self.caption,c.gold)
             if A.view==16 and j==3 then
-                S.hover(self,tr("Änderung des Stückpreises seit dem vorherigen MIA-Scan. — bedeutet, dass ein Vergleichspreis fehlt.",
-                    "Change per unit since the previous MIA scan. — means no comparison is available."))
+                S.hover(self,tr("Änderung des Stückpreises seit dem vorherigen CI-Scan. — bedeutet, dass ein Vergleichspreis fehlt.",
+                    "Change per unit since the previous CI scan. — means no comparison is available."))
             elseif j==6 then
                 S.hover(self,tr("Verkaufte Stück pro Tag. Region Ø gilt pro AH. Der 7-Tage-Median stammt aus eigenen Marktnachweisen. — bedeutet unbekannt.",
                                 "Units sold daily. Regional averages are per AH. The 7-day median uses your market records. — means unknown."))
             elseif j==7 then
-                S.hover(self,tr("Der letzte MIA-Vollscan bleibt gespeichert. Suchergebnisse gelten eine Stunde. ≥ kennzeichnet eine Teilmenge.",
-                                "MIA saves counts from the last full scan. Search results last one hour. ≥ marks a partial count."))
+                S.hover(self,tr("Der letzte CI-Vollscan bleibt gespeichert. Suchergebnisse gelten eine Stunde. ≥ kennzeichnet eine Teilmenge.",
+                                "Crafting Intelligence saves counts from the last full scan. Search results last one hour. ≥ marks a partial count."))
             else S.hover(self,heading(j).." || "..tr("Sortieren","Sort")) end
         end)
         h:SetScript("OnLeave",function(self)
@@ -1370,12 +1370,12 @@ local function guide()
             "Profit appears once a sale is confirmed and the cost is known."))
         return
     end
-    step(1,tr("Mehrere Berufe","Multiple professions"),tr("Klicke für jeden weiteren Beruf auf „Weiter“. MIA liest die sichtbaren Rezepte.",
-        "Click Next for each additional profession. MIA reads the visible recipes."))
+    step(1,tr("Mehrere Berufe","Multiple professions"),tr("Klicke für jeden weiteren Beruf auf „Weiter“. Crafting Intelligence liest die sichtbaren Rezepte.",
+        "Click Next for each additional profession. Crafting Intelligence reads the visible recipes."))
     step(2,tr("AH-Profil","Auction house profile"),tr("Prüfe Regeltyp, Fraktions-AH und Verkaufsgebühr.","Check the ruleset, faction auction house and sale fee."))
     if state.profile and not state.profile.needsAuctionScan then
-        step(3,tr("Preise verfügbar","Prices available"),tr("MIA nutzt die vorhandenen Preise für deine Rezepte.",
-            "MIA uses the available prices for your recipes."))
+        step(3,tr("Preise verfügbar","Prices available"),tr("Crafting Intelligence nutzt die vorhandenen Preise für deine Rezepte.",
+            "Crafting Intelligence uses the available prices for your recipes."))
     else
         step(3,tr("Beim Vollscan","During a full scan"),tr("Lass das Auktionshaus bis zum Abschluss des Scans geöffnet.",
             "Keep the auction house open until the scan finishes."))
@@ -1950,7 +1950,7 @@ end
 local prefix="SLASH_"..key
 if not SlashCmdList[key] and not _G[prefix.."1"] and not _G[prefix.."2"] and not _G[prefix.."3"] then
     local i=0
-    for _,cmd in ipairs({"mia","mi","fmi"}) do
+    for _,cmd in ipairs({"ci","craftingintelligence"}) do
         if not reserved["/"..cmd] then
             i=i+1
             _G[prefix..i]="/"..cmd
@@ -1959,7 +1959,7 @@ if not SlashCmdList[key] and not _G[prefix.."1"] and not _G[prefix.."2"] and not
     end
     if i>0 then SlashCmdList[key]=A.command end
 end
-if SlashCmdList[key]~=A.command then print("MIA /mia /mi /fmi conflict") end
+if SlashCmdList[key]~=A.command then print("Crafting Intelligence /ci /craftingintelligence conflict") end
 local events=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_LOGIN","PLAYER_REGEN_DISABLED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","SKILL_LINES_CHANGED","NEW_RECIPE_LEARNED","PLAYER_MONEY","BAG_UPDATE_DELAYED","PLAYER_LEVEL_UP","TRADE_SKILL_CLOSE","BANKFRAME_OPENED","BANKFRAME_CLOSED","ITEM_DATA_LOAD_RESULT","GET_ITEM_INFO_RECEIVED"}) do
     pcall(events.RegisterEvent,events,e)

@@ -316,7 +316,7 @@ function A.batch(p,opts)
 end
 
 
--- Stable short references for /mia basis. A position shifts whenever a
+-- Stable short references for /ci basis. A position shifts whenever a
 -- newer entry arrives, a reference never does. Older rows get one once.
 function A.journalRefs(p)
     local top=C.int(p.journalSeq) and p.journalSeq or 0

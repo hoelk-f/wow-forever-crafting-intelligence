@@ -212,7 +212,7 @@ function build.filter()
             local n=options[info[1]]
             d.fields[info[1]]:SetText(n and decimal(n/(info[4] or 1)) or "")
         end
-        -- Reset and the preset start from scratch, as /mia reset and preset do.
+        -- Reset and the preset start from scratch, as /ci reset and preset do.
         d.extra={}
         for k,v in pairs(options) do
             if not managed[k] then d.extra[k]=v end
@@ -351,8 +351,8 @@ function build.market()
         if not A.auctionAPI() then d.buttons.auction:Hide() return end
         d.error:SetText("")
         auction(not d.auction)
-    end,"check",tr("MIA scannt selbst. Auctionator kann fehlende Preise ergänzen.",
-                   "MIA has its own scanner. Auctionator can supply missing prices."))
+    end,"check",tr("Crafting Intelligence scannt selbst. Auctionator kann fehlende Preise ergänzen.",
+                   "Crafting Intelligence has its own scanner. Auctionator can supply missing prices."))
     d.load=function(request)
         local p=A.p
         local mode,profile
@@ -396,7 +396,7 @@ function build.market()
 end
 
 function build.settings()
-    local d=modal(526,370,tr("MIA || Einstellungen","MIA || Settings"),
+    local d=modal(526,370,tr("Crafting Intelligence || Einstellungen","Crafting Intelligence || Settings"),
         tr("Anzeige und Auktionshaus","Display and auction house"),tr("Speichern","Save"))
     label(d,26,99,276,32,tr("Symbol an der Minikarte","Minimap icon"),c.text,15)
     local function toggle(enabled)
@@ -405,8 +405,8 @@ function build.settings()
         d.buttons.minimap:Label(enabled and tr("Ein","On") or tr("Aus","Off"))
     end
     button(d,"minimap",372,99,128,32,"",function() toggle(not d.enabled) end,"segment")
-    label(d,26,144,472,64,tr("Linksklick öffnet MIA. Rechtsklick öffnet die Einstellungen. Ziehe das Symbol an den gewünschten Platz. Zum Einblenden nutze /",
-        "Left-click to open MIA. Right-click for settings. Drag the icon to move it. To show it again, use /")..A.cmd.." settings.",c.muted,13)
+    label(d,26,144,472,64,tr("Linksklick öffnet Crafting Intelligence. Rechtsklick öffnet die Einstellungen. Ziehe das Symbol an den gewünschten Platz. Zum Einblenden nutze /",
+        "Left-click to open Crafting Intelligence. Right-click for settings. Drag the icon to move it. To show it again, use /")..A.cmd.." settings.",c.muted,13)
     label(d,26,220,172,32,tr("Auktionshaus","Auction house"),c.text,15)
     button(d,"market",202,220,298,32,"",function()
         -- Keep the unsaved minimap choice and come back to it afterwards.
@@ -440,8 +440,8 @@ function build.help()
          tr("Wähle unter Einstellungen das Auktionshaus. Prüfe Regeltyp und Fraktion. Gib Profilnamen und Gebühr in Prozent ein.",
             "Open Settings and select your auction house. Check your faction AH and ruleset. Enter a profile name and the sale fee as a percentage.")},
         {tr("Preise einlesen","Load prices"),
-         tr("Öffne dein Fraktions-AH und klicke auf MIA Scan. Wähle Vollscan starten. Lass das AH bis zum Abschluss offen.",
-            "Open your faction AH, click MIA Scan and choose Start full scan. Keep the AH open until the scan finishes.")},
+         tr("Öffne dein Fraktions-AH und klicke auf CI Scan. Wähle Vollscan starten. Lass das AH bis zum Abschluss offen.",
+            "Open your faction AH, click CI Scan and choose Start full scan. Keep the AH open until the scan finishes.")},
         {tr("Ergebnis prüfen","Review the estimate"),
          tr("Wähle ein Rezept und gib rechts die Anzahl der Herstellungen ein. Prüfe darunter die Zutaten für die gesamte Menge.",
             "Choose a recipe and enter the number of crafts on the right. Check the ingredients for the full quantity below.")}

@@ -33,12 +33,12 @@ function S.widget(kind,id,parent,template)
     if template then
         local ok,frame=pcall(CreateFrame,kind,id,parent,template)
         if ok and frame then
-            frame.miaTemplate=template
+            frame.ciTemplate=template
             return frame
         end
     end
     local frame=CreateFrame(kind,id,parent)
-    frame.miaTemplate=false
+    frame.ciTemplate=false
     return frame
 end
 function S.atlas(parent,name,layer,x,y,w,h,add)
@@ -50,32 +50,32 @@ function S.atlas(parent,name,layer,x,y,w,h,add)
     return tex
 end
 function S.shellTitle(frame,docked)
-    local title=docked and A.t("Auktionshaus  –  MIA","Auction House  –  MIA") or "MIA"
-    frame.miaBody:SetSize((docked and 800 or S.width)-10,(docked and 538 or 668)-28)
-    if frame.miaNative then
+    local title=docked and A.t("Auktionshaus  –  Crafting Intelligence","Auction House  –  Crafting Intelligence") or "Crafting Intelligence"
+    frame.ciBody:SetSize((docked and 800 or S.width)-10,(docked and 538 or 668)-28)
+    if frame.ciNative then
         frame:SetTitle(title)
         frame:SetPortraitToUnit(docked and "npc" or "player")
     else
-        frame.miaTitle:SetText(title)
+        frame.ciTitle:SetText(title)
     end
 end
 function S.window(id)
     local f=S.widget("Frame",id,UIParent,"PortraitFrameTemplate")
-    f.miaNative=f.CloseButton and type(f.CloseButton)~="function" and type(f.SetTitle)=="function"
+    f.ciNative=f.CloseButton and type(f.CloseButton)~="function" and type(f.SetTitle)=="function"
         and type(f.GetTitleText)=="function" and type(f.SetPortraitToUnit)=="function"
-    if not f.miaNative then
+    if not f.ciNative then
         local bg=f:CreateTexture(nil,"BACKGROUND")
         bg:SetAllPoints(f)
         S.paint(bg,c.bg)
-        f.miaTitle=S.text(f,0,0,220,23,"",c.gold,14,"CENTER")
-        f.miaTitle:ClearAllPoints()
-        f.miaTitle:SetPoint("TOP",f,"TOP",0,-1)
+        f.ciTitle=S.text(f,0,0,360,23,"",c.gold,14,"CENTER")
+        f.ciTitle:ClearAllPoints()
+        f.ciTitle:SetPoint("TOP",f,"TOP",0,-1)
         f.CloseButton=S.button(f,0,0,25,25,"×",function() f:Hide() end,"plain")
         f.CloseButton:ClearAllPoints()
         f.CloseButton:SetPoint("TOPRIGHT",f,"TOPRIGHT",-3,-1)
     end
     f.CloseButton:SetScript("OnClick",function() f:Hide() end)
-    f.miaBody=S.fill(f,5,23,1,1,c.backdrop,"BACKGROUND")
+    f.ciBody=S.fill(f,5,23,1,1,c.backdrop,"BACKGROUND")
     S.shellTitle(f,false)
     return f
 end
@@ -173,7 +173,7 @@ function S.button(parent,x,y,w,h,str,click,style,tooltip)
     if check then
         b.check=S.place(S.widget("CheckButton",nil,b,"UICheckButtonTemplate"),b,0,(h-28)/2,28,28)
         b.check:EnableMouse(false)
-    elseif not b.miaTemplate then
+    elseif not b.ciTemplate then
         b.rim=S.fill(b,0,0,w,h,c.brass,"BACKGROUND")
         b.face=S.fill(b,1,1,w-2,h-2,faceColor.normal,"BORDER")
         S.fill(b,2,2,w-4,1,rgb("FFD399",.38))
@@ -182,15 +182,15 @@ function S.button(parent,x,y,w,h,str,click,style,tooltip)
     if segment then b.line=S.fill(b,6,h-5,w-12,2,buttonGold,"OVERLAY") end
     local left=check and 34 or 3
     b.label=S.text(b,left,0,w-left-3,h,str,c.gold,13,check and "LEFT" or "CENTER")
-    if close and b.miaTemplate then b.label:Hide() end
+    if close and b.ciTemplate then b.label:Hide() end
     b.label:SetWordWrap(false)
     function b:Label(title)
-        local fallback=check and not self.check.miaTemplate
+        local fallback=check and not self.check.ciTemplate
         local prefix=fallback and (self.checked and "[x]  " or "[ ]  ") or ""
         self.label:SetText(prefix..(title or ""))
     end
     function b:Style(key)
-        self.fmiStyle=key or "plain"
+        self.ciStyle=key or "plain"
         local picked=key=="active" or key=="good"
         if check then
             self.checked=picked
@@ -198,47 +198,47 @@ function S.button(parent,x,y,w,h,str,click,style,tooltip)
             S.tint(self.label,self.over and c.text or key=="good" and c.green or picked and c.gold or c.muted)
             return
         end
-        if not self.miaTemplate then
-            S.paint(self.face,self.miaDisabled and faceColor.disabled or self.miaDown and faceColor.pressed
+        if not self.ciTemplate then
+            S.paint(self.face,self.ciDisabled and faceColor.disabled or self.ciDown and faceColor.pressed
                 or self.over and faceColor.hover or faceColor.normal)
-            S.paint(self.rim,self.miaDisabled and c.line or self.over and buttonGold or c.brass)
+            S.paint(self.rim,self.ciDisabled and c.line or self.over and buttonGold or c.brass)
         end
         if segment then
             if picked then self.line:Show() else self.line:Hide() end
         end
-        S.tint(self.label,self.miaDisabled and c.muted or self.over and c.text
+        S.tint(self.label,self.ciDisabled and c.muted or self.over and c.text
             or (picked or key=="gold") and buttonGold or c.accent)
     end
-    b.over,b.miaDown,b.miaDisabled=false,false,false
+    b.over,b.ciDown,b.ciDisabled=false,false,false
     b:Style(style)
     if not check and not close then
         local function press(self,down)
-            self.miaDown=down and not self.miaDisabled
+            self.ciDown=down and not self.ciDisabled
             self.label:ClearAllPoints()
-            local delta=self.miaDown and 1 or 0
+            local delta=self.ciDown and 1 or 0
             self.label:SetPoint("TOPLEFT",self,"TOPLEFT",left+delta,-delta)
-            self:Style(self.fmiStyle)
+            self:Style(self.ciStyle)
         end
         buttonEvent(b,"OnMouseDown",function(self) press(self,true) end)
         buttonEvent(b,"OnMouseUp",function(self) press(self,false) end)
         buttonEvent(b,"OnDisable",function(self)
-            self.over,self.miaDisabled=false,true
+            self.over,self.ciDisabled=false,true
             press(self,false)
         end)
         buttonEvent(b,"OnEnable",function(self)
-            self.miaDisabled=false
-            self:Style(self.fmiStyle)
+            self.ciDisabled=false
+            self:Style(self.ciStyle)
         end)
         buttonEvent(b,"OnHide",function(self)
-            if self.miaDown or self.over then self.over=false press(self,false) end
+            if self.ciDown or self.over then self.over=false press(self,false) end
         end)
     end
     buttonEvent(b,"OnEnter",function(self)
-        self.over=true self:Style(self.fmiStyle)
+        self.over=true self:Style(self.ciStyle)
         S.hover(self,tooltip)
     end)
     buttonEvent(b,"OnLeave",function(self)
-        self.over=false self:Style(self.fmiStyle)
+        self.over=false self:Style(self.ciStyle)
         GameTooltip:Hide()
     end)
     b:SetScript("OnClick",function(self,...)
@@ -343,7 +343,7 @@ function S.portrait(parent,x,y,size)
 end
 
 A.minimapConfig={
-    title="MIA",angle=225,icon="Interface\\Icons\\INV_Misc_Coin_01",
+    title="Crafting Intelligence",angle=225,icon="Interface\\Icons\\INV_Misc_Coin_01",
     right="settings",hint=A.t("Rechtsklick für Einstellungen","Right-click for settings")
 }
 
@@ -351,7 +351,7 @@ A.minimapConfig={
 -- own host so that Buy / Sell / Auctions keep their original indices.
 local auctionOpen,auctionParent,opening,dock
 local auctionEvents=CreateFrame("Frame")
--- Only MIA changes size and position. Its original anchor and the user's
+-- Only Crafting Intelligence changes size and position. Its original anchor and the user's
 -- zoom survive the tab, including Escape, window changes and AH closure.
 function S.auctionDocked()
     return dock~=nil
@@ -404,14 +404,14 @@ local function returnToWindow()
     A.returnFromScanner()
 end
 local function auctionTab(frame)
-    local b=A.createAuctionTab(frame,"MIA Scan",1,function()
+    local b=A.createAuctionTab(frame,"CI Scan",1,function()
         if dock then A.closeDialog() A.window:Hide() end
     end)
     b:SetScript("OnEnter",function(self)
         self:Paint(S.auctionDocked(),true)
         S.hover(self,dock and A.t("Zurück zum Auktionshaus","Back to auction house") or
-                     A.t("MIA öffnen und Preise am Auktionshaus scannen.",
-                         "Open MIA to scan auction house prices."))
+                     A.t("Crafting Intelligence öffnen und Preise am Auktionshaus scannen.",
+                         "Open Crafting Intelligence to scan auction house prices."))
     end)
     local function leave(self)
         self:Paint(S.auctionDocked())

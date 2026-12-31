@@ -22,7 +22,7 @@ jobs:
           from pathlib import Path
           import re, subprocess
 
-          toc_path = Path("MarketIntelligence.toc")
+          toc_path = Path("CraftingIntelligence.toc")
           lines = toc_path.read_text(encoding="utf-8").splitlines()
           assert "## Interface: 16001" in lines, "Missing Interface: 16001"
           lua_files = [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]

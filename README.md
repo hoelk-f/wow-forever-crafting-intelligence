@@ -1,8 +1,8 @@
 <p align="left">
-  <img src="assets/logo.jpg" alt="MIA logo" width="96" height="96" />
+  <img src="assets/logo.jpg" alt="Crafting Intelligence logo" width="96" height="96" />
 </p>
 
-# MIA (`MarketIntelligence`)
+# Crafting Intelligence
 
 Crafting profit calculator, auction house scanner, and gold journal for **WoW Forever 1.60.1** (Interface `16001`). Supports **English** and **German** automatically based on your game client locale.
 
@@ -10,17 +10,17 @@ Crafting profit calculator, auction house scanner, and gold journal for **WoW Fo
 
 ## Features
 
-- **Crafting Profit & Batch Calculator** (`/mia`):
+- **Crafting Profit & Batch Calculator** (`/ci`):
   - Lists your active character's learned recipes (including smelting and intermediate products).
   - Calculate material needs, vendor vs. AH comparisons, and estimated profit for **1–10,000 crafts** even with profession windows closed.
   - Sub-craft comparison directly below craftable reagents, plus vendor pack awareness (e.g., vials, threads, fluxes).
   - Shift-left-click products or materials to search them directly in the open AH Buy tab.
-- **Built-in Auction House Scanner** (**MIA Scan** tab at the AH or `/mia ah`):
+- **Built-in Auction House Scanner** (**CI Scan** tab at the AH or `/ci ah`):
   - One-click full scan via `C_AuctionHouse.ReplicateItems()` with 30-day price history charts, price change tracking, and a 100-item Watchlist.
-  - Works standalone (no Auctionator or external app required). Optionally supports **Auctionator** as a fallback price source and shares scans seamlessly with **Skill Route** (`ProfessionOptimizer`).
-- **Gold Journal** (click your name/level/balance in the top left or `/mia view 9`):
+  - Works standalone (no Auctionator or external app required). Optionally supports **Auctionator** as a fallback price source and shares scans seamlessly with **Profession Optimizer** (`ProfessionOptimizer`).
+- **Gold Journal** (click your name/level/balance in the top left or `/ci view 9`):
   - Tracks per-character gold history over **24h**, **7 days**, and **30 days**.
-  - Records confirmed AH mail invoices with optional cost basis (`/mia basis #N COPPER`) for realized profit.
+  - Records confirmed AH mail invoices with optional cost basis (`/ci basis N COPPER`) for realized profit.
 - **Account-wide gold header**: top-left balance displays the combined gold across all known characters; hover to inspect per-character balances.
 - **Regional `Sold/day (AH)` included automatically**:
   - Bundles twice-weekly updated regional **EU & US** `Sold/day` data in `SalesData.lua` (valid for 14 days).
@@ -31,43 +31,43 @@ Crafting profit calculator, auction house scanner, and gold journal for **WoW Fo
 ## Installation
 
 ### Via Addon Manager (Recommended)
-Install **MIA** via CurseForge, Wago Addons, or WowUp (select **WoW Forever** as the game flavor). Updates to both addon code and twice-weekly `Sold/day` data arrive automatically.
+Install **Crafting Intelligence** via CurseForge, Wago Addons, or WowUp (select **WoW Forever** as the game flavor). Updates to both addon code and twice-weekly `Sold/day` data arrive automatically.
 
 ### Manual Installation from GitHub Releases
 1. Close World of Warcraft completely.
-2. Download the latest `MarketIntelligence-*.zip` from [GitHub Releases](https://github.com/hoelk-f/wow-forever-mia/releases).
-3. Extract `MarketIntelligence` into:
+2. Download the latest `CraftingIntelligence-*.zip` from [GitHub Releases](https://github.com/hoelk-f/wow-forever-crafting-intelligence/releases).
+3. Extract `CraftingIntelligence` into:
    ```text
-   World of Warcraft\_forever_\Interface\AddOns\MarketIntelligence
+   World of Warcraft\_forever_\Interface\AddOns\CraftingIntelligence
    ```
-   Ensure `MarketIntelligence.toc` sits directly inside that folder.
-4. Start WoW and open **MIA** via the minimap menu or `/mia`.
+   Ensure `CraftingIntelligence.toc` sits directly inside that folder.
+4. Start WoW and open **Crafting Intelligence** via the minimap menu or `/ci`.
 
 ---
 
 ## Quick Start
 
-1. Open **MIA** with `/mia` or via the minimap addon menu.
-2. Click **Scan Professions** (`/mia scan`) and click **Next** for each profession to read your recipes.
+1. Open **Crafting Intelligence** with `/ci` (or `/craftingintelligence`) or via the minimap addon menu.
+2. Click **Scan Professions** (`/ci scan`) and click **Next** for each profession to read your recipes.
 3. Open **Settings → Auction house** to confirm your faction AH profile and sale fee (e.g. `5`%).
-4. At your faction Auction House, click the **MIA Scan** tab at the bottom right and click **Start full scan**.
-5. Switch back to **Open MIA**, pick a recipe, enter **Crafts** (1–10,000), and inspect material costs and profit.
+4. At your faction Auction House, click the **CI Scan** tab at the bottom right and click **Start full scan**.
+5. Switch back to **Open CI**, pick a recipe, enter **Crafts** (1–10,000), and inspect material costs and profit.
 
 ---
 
 ## Kurzübersicht (Deutsch)
 
-- **Öffnen:** Über das Minikarten-Menü oder `/mia` (auch `/mi`).
-- **Herstellung & Mengenrechnung:** 1 bis 10.000 Vorgänge kalkulieren inkl. Vorprodukten, Händlervergleich und Filter (`/mia filter`).
-- **Eigener AH-Scanner:** Reiter **MIA Scan** im Auktionshaus mit Vollscan, 30-Tage-Verlauf und Merkliste (100 Artikel).
+- **Öffnen:** Über das Minikarten-Menü oder `/ci` (auch `/craftingintelligence`).
+- **Herstellung & Mengenrechnung:** 1 bis 10.000 Vorgänge kalkulieren inkl. Vorprodukten, Händlervergleich und Filter (`/ci filter`).
+- **Eigener AH-Scanner:** Reiter **CI Scan** im Auktionshaus mit Vollscan, 30-Tage-Verlauf und Merkliste (100 Artikel).
 - **Goldverlauf & Gesamtguthaben:** Oben links steht das Gesamtguthaben aller bekannten Charaktere (Hover zeigt Einzelstände). Ein Klick auf die Zeile öffnet das **Journal** der aktiven Figur.
-- **Absatz/Tag (AH):** Regionale EU- und US-Daten werden zweimal wöchentlich automatisch mit dem Addon aktualisiert (14 Tage gültig). Ist **TSM** installiert, nutzt MIA automatisch dessen Live-Werte.
+- **Absatz/Tag (AH):** Regionale EU- und US-Daten werden zweimal wöchentlich automatisch mit dem Addon aktualisiert (14 Tage gültig). Ist **TSM** installiert, nutzt Crafting Intelligence automatisch dessen Live-Werte.
 
 ---
 
 ## Commands
 
-All commands start with `/mia`:
+All commands start with `/ci` (or `/craftingintelligence`):
 
 | Command | Action |
 |---|---|
@@ -84,7 +84,7 @@ All commands start with `/mia`:
 
 - **CI (`.github/workflows/ci.yml`)**: checks TOC integrity and Lua 5.1 syntax on every push and pull request.
 - **Sales Data Sync (`.github/workflows/update-sales.yml`)**: runs twice weekly (Tuesday & Friday 05:15 UTC) to refresh `SalesData.lua` (EU & US) and publish a new release when data changes.
-- **Releases (`.github/workflows/release.yml`)**: builds clean ZIP packages via `BigWigsMods/packager` for GitHub Releases, and automatically publishes to **CurseForge** and **Wago Addons** once `CF_API_TOKEN` / `WAGO_API_TOKEN` repository secrets and `.toc` project IDs are configured.
+- **Releases (`.github/workflows/release.yml`)**: builds clean ZIP packages via `BigWigsMods/packager` for GitHub Releases and CurseForge (and Wago Addons once `WAGO_API_TOKEN` and `X-Wago-ID` are configured).
 
 ---
 
