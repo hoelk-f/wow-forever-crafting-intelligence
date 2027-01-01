@@ -852,7 +852,7 @@ local function addBalance(history,at,gold)
         if n>=goldLimit then table.remove(history,1) end
     end
 end
-function A.recordGold(p)
+function A.recordGold(p,event)
     if not p or p~=A.live or p.incompatible or A.call(UnitGUID,"player")~=A.lastCharacter then return end
     local now=time()
     local history=p.goldHistory
@@ -874,8 +874,9 @@ function A.recordGold(p)
         checkedHistory=history
     end
     local gold=A.call(GetMoney)
-    if A.calc.int(gold) then
-        A.saveBalance(p,gold,now)
+    local exact=event=="PLAYER_MONEY"
+    if A.calc.int(gold) and (gold>0 or exact or not A.calc.int(p.gold) or p.gold==0) then
+        A.saveBalance(p,gold,now,exact)
         addBalance(history,now,gold)
     end
 end
@@ -953,8 +954,9 @@ function A.accountGoldHistory(p)
     return combined,total
 end
 -- Money events can arrive faster than the deferred bag/profession scan.
+-- Never read GetMoney() on PLAYER_LOGOUT: WoW can return 0 during teardown.
 local wallet=CreateFrame("Frame")
-for _,event in ipairs({"PLAYER_MONEY","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT"}) do
+for _,event in ipairs({"PLAYER_MONEY","PLAYER_ENTERING_WORLD"}) do
     wallet:RegisterEvent(event)
 end
-wallet:SetScript("OnEvent",function() A.recordGold(A.live) end)
+wallet:SetScript("OnEvent",function(_,event) A.recordGold(A.live,event) end)
